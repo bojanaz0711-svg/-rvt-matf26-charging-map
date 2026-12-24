@@ -15,7 +15,11 @@ provider:
     TABLE_NAME: chargers-${sls:stage}
 
   httpApi:
-    cors: true
+    cors:
+      allowedOrigins:
+        - http://ev-chargers-web-${sls:stage}.s3-website.localhost:4566 
+      allowedMethods:
+        - GET
 
   # What the Lambdas may do with the table (IAM): only the operations the code uses, only on our table.
   # A Query on a GSI needs the index's own ARN too, hence the second Resource.
@@ -58,14 +62,19 @@ functions:
     environment:
       OCM_API_KEY: ${env:OCM_API_KEY}
     events:
-      - schedule: rate(1 day)
+      - schedule: rate(5 minutes)
 
   getChargers:
     handler: functions/get_chargers.handler
+    #NE TREBA ENVIRONMENT JER NAM NE TREBA NISTA SPOLJA
+    #endpoint nam kaze da imamo novu putanju
     events:
       - httpApi:
           path: /chargers
           method: get
+  #curl "$API/chargers?town=Beograd" 
+
+  
 
 # TODO: the AWS resources, as CloudFormation.
 #   - the DynamoDB table for the chargers, with a GSI for searching by town
@@ -86,11 +95,34 @@ resources:
           - AttributeName: chargerId
             KeyType: HASH
         GlobalSecondaryIndexes:
-          - IndexName: town-index
+          - IndexName: TownIndex
             KeySchema: 
               - AttributeName: town
                 KeyType: HASH
             Projection:
               ProjectionType: ALL
+    WebBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ev-chargers-web-${sls:stage}
+        WebsiteConfiguration:
+          IndexDocument: index.html
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          IgnorePublicAcls: true
+          BlockPublicPolicy: false
+          RestrictPublicBuckets: false
+
+    WebBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+        Bucket: !Ref WebBucket
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal: "*"
+              Action: s3:GetObject
+              Resource: !Join ["", [!GetAtt WebBucket.Arn, "/*"]]
   
 
