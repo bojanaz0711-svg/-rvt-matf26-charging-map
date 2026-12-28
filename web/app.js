@@ -11,13 +11,6 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 const markers = L.layerGroup().addTo(map);
 
-// TODO: the popup for one charger: naziv, adresa, grad i poštanski broj, broj priključaka, verifikovan, ID.
-//       Write "N/A" when a value is missing. Use textContent, not innerHTML: the text comes from OCM.
-//const popupFor = (charger) => { ... };
-
-// TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
-//       zoom the map to them (map.fitBounds) and write "Prikazano N punjača" into status.
-// const showChargers = (data) => { ... };
 
 const orNA = (value) => (value === undefined || value === null || value === "" ? "N/A" : value);
 
@@ -41,7 +34,6 @@ const popupFor = (charger) => {
 }
 
 const loadChargers = async (town) => {
-  // TODO: GET `${API_URL}/chargers?town=...` with fetch, then showChargers(...) with the answer
   status.textContent = "Ucitavanje...";
   const response = await fetch(`${API_URL}/chargers?${new URLSearchParams({town})}`);
   const data = await response.json();

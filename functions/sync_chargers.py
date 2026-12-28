@@ -20,12 +20,6 @@ def fetch_chargers():
 
 def to_item(charger):
     """One OCM charger (see docs/ocm-primer.json) -> one item for our DynamoDB table."""
-    # TODO: keep only what the page needs ("Prikaz na mapi" in projekat.pdf):
-    #       chargerId (the primary key, a string), town (town_from_address, for searching), townRaw (as OCM wrote it),
-    #       title, addressLine1, postcode, latitude, longitude, numberOfPoints, isRecentlyVerified
-    # Hint: boto3 refuses Python floats; DynamoDB numbers must be Decimal(str(value)).
-    # Hint: DynamoDB refuses an empty string as an index key.
-    
     address = charger["AddressInfo"]
     town = town_from_address(address)
 
@@ -45,9 +39,6 @@ def to_item(charger):
     return {key: value for key, value in item.items() if value not in [None,""]}
 
 def handler(event, context):
-    # TODO: fetch the chargers, turn each one into an item and write them all into the table.
-    #       table.batch_writer() writes many items at once.
-    # TODO: return something short to look at in the logs, for example how many chargers were writtenite
     items = [to_item(charger) for charger in fetch_chargers()]
     with table.batch_writer() as batch:
         for item in items:
