@@ -43,10 +43,17 @@ const loadChargers = async (town) => {
   showChargers(data)
 };
 
+const iconFor = (charger) =>
+  L.divIcon({
+    className: charger.isRecentlyVerified ? "marker-verified" : "marker-unverified",
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+  });
+
 const showChargers = (data) => {
   markers.clearLayers();
   for (const charger of data.chargers) {
-    L.marker([charger.latitude,charger.longitude]).bindPopup(popupFor(charger)).addTo(markers)
+    L.marker([charger.latitude, charger.longitude], { icon: iconFor(charger) }).bindPopup(popupFor(charger)).addTo(markers)
   }
 
   if (data.count > 0){
@@ -54,6 +61,8 @@ const showChargers = (data) => {
   }
   status.textContent = `Prikazano ${data.count} punjaca`;
 }
+
+ 
 
 document.querySelector("#search").addEventListener("submit", (event) => {
   event.preventDefault();
